@@ -370,14 +370,15 @@ export function solveF(facelets, boxed, opts = {}) {
   function phase1(depth, togo, cp, tw, fl, sl, last) {
     if (++nodes > budget) { stop = true; return; }
     const h = dist1(tw, fl, sl);
-    if (h > togo) return;
+    if (h > togo || depth + h >= bestLen) return;
     if (h === 0) {
-      // The cube is in G1 already: a phase-2 completion from here is a valid solution.  (Only the leaf of the
-      // current phase-1 length runs this, to keep the work bounded; deeper recursion stops here too.)
-      if (togo === 0 && depth > 0 && IN_G1[path[depth - 1]]) return;
+      // The cube is in G1 already: a phase-2 completion from here is a valid solution.  This is a leaf only when
+      // the path at this length does not end on a phase-2 move; a path that does ends there, since a solution that
+      // goes on with another phase-2 move is the same sequence tried at its own phase-1 length.
+      if (depth > 0 && IN_G1[path[depth - 1]]) return;
       const limit = bestLen >= 9999 ? maxDepth - depth : bestLen - depth - 1;
       if (limit >= 0) phase2(depth, cp, tw, fl, limit);
-      if (togo === 0 || stop) return;
+      if (stop) return;
     }
     const next = NEXT1[last];
     for (let k = 0; k < next.length; k++) {
@@ -398,15 +399,15 @@ export function solveF(facelets, boxed, opts = {}) {
     for (let y = d0; y <= maxDepth && !stop; y++) {
       for (let d = y; d >= Math.max(minDepth, y - 4) && !stop; d--) {
         phase1(0, d, c0.cp, c0.twist, c0.flip, c0.slice, 6);
-        if (bestLen <= d) break;
+        if (bestLen >= 9999 ? d > y : bestLen <= d) break;
       }
     }
   } else {
     for (let d = d0; d <= maxDepth && !stop; d++) {
       phase1(0, d, c0.cp, c0.twist, c0.flip, c0.slice, 6);
-      if (bestLen <= d) break;
     }
   }
+  globalThis.__nodes = nodes; globalThis.__len = bestLen; globalThis.__stopFlag = stop;
   if (bestLen >= 9999) return -1;
   for (let i = 0; i < bestLen; i++) boxed[i] = bestPath[i];
   return (bestD1 << 8) | (bestLen - bestD1);
