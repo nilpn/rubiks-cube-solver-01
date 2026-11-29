@@ -26,12 +26,12 @@ const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 // inside maxLength, which is what keeps each pass cheap.
 const PASSES = [
   { maxLength: 20, nodes: 2_000_000 },
-  { maxLength: 21, nodes: 1_500_000 },
-  { maxLength: 22, nodes: 2_000_000 },
+  { maxLength: 21, nodes: 1_000_000 },
+  { maxLength: 22, nodes: 2_500_000 },
 ];
 
 // Nodes spent, after a cube is answered, looking for a solution shorter than the one in hand.
-const REFINE_NODES = 15_000_000;
+const REFINE_NODES = 3_000_000;
 
 initTables();
 
