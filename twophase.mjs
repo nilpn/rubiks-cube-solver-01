@@ -407,7 +407,6 @@ export function solveF(facelets, boxed, opts = {}) {
       phase1(0, d, c0.cp, c0.twist, c0.flip, c0.slice, 6);
     }
   }
-  globalThis.__nodes = nodes; globalThis.__len = bestLen; globalThis.__stopFlag = stop;
   if (bestLen >= 9999) return -1;
   for (let i = 0; i < bestLen; i++) boxed[i] = bestPath[i];
   return (bestD1 << 8) | (bestLen - bestD1);
