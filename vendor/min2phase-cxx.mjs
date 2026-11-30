@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
-const binary=readFileSync(new URL('./min2phase-cxx.wasm',import.meta.url));
+import {gunzipSync} from 'node:zlib';
+const binary=gunzipSync(readFileSync(new URL('./min2phase-cxx.wasm.gz',import.meta.url)));
 const module=new WebAssembly.Module(binary);
 if(WebAssembly.Module.imports(module).length)throw Error('Unexpected WASM imports');
 const wasm=new WebAssembly.Instance(module,{}).exports;
