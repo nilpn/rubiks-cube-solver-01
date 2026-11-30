@@ -1,3 +1,12 @@
+min2phaseCXX WebAssembly derivative
+Copyright (C) 2022 Borgo Federico. Based on min2phase by Shuang Chen.
+Source: https://github.com/lilborgo/min2phaseCXX
+Upstream commit: db0ee5f431178f2153f9aa60581bd6ca59e89391
+Distributed under GPL-3.0-or-later; full licence text follows below.
+Modifications: deterministic recursive-node limits, early stop length,
+C-compatible WebAssembly exports, no clock/randomness/host imports.
+Complete modified corresponding source and build instructions: vendor/min2phase-cxx-source/.
+
 Vendored min2phase from the supplied min2phase package.
 Adaptations: deterministic search node budget and maximum length options.
 The package supplies the following copyright and full licence texts.
