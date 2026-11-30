@@ -15,7 +15,7 @@ function checked(cube,text){
 for(const id of readdirSync(input).sort()){
  const cube=fromFacelets(readFileSync(join(input,id,'cube.txt'),'utf8').trim());
  if(!cube)throw Error(id+': invalid cube');
- const result=solveBudget(cube.toFacelets(),21,10_000_000,16);
+ const result=solveBudget(cube.toFacelets(),21,4_000_000,16);
  let moves=checked(cube,result.text);
  if(!moves){
   initTables();
