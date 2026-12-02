@@ -1,22 +1,26 @@
 # min2phase C++ source and binary
 
-The runtime module is the original submitted WASM, stored as deterministic
+The runtime module is the compiled min2phase WASM, stored as deterministic
 gzip. Node's built-in zlib expands it in memory before instantiation; no
 external code, installation, subprocess, or temporary file is needed.
 
 SHA-256 of the decompressed WASM:
-`701d338169e5639bfbd37e138f9de9e886c0484f041a8cc627045800f68092a7`
+`f6e8a6b0088772cb298a37a5d60584ee16e83e81897897369a68788449cdad91`
 
-Complete corresponding source, including the original build script and
-upstream attribution, is in `min2phase-cxx-source.tar.gz`. It is unchanged.
-Extract it from the repository root with:
+Complete corresponding source, the build script, and upstream attribution
+are in `min2phase-cxx-source.tar.gz`. Extract and build from the repository root:
 
 ```sh
 tar -xzf vendor/min2phase-cxx-source.tar.gz -C vendor
 sh vendor/min2phase-cxx-source/build.sh
 ```
 
-The original build used Emscripten 3.1.6. To package a rebuilt binary:
+The table is built in memory from the solved state and tracks edge flip, slice
+position, and corner twist together. It stores exact distances through radius
+eight and uses nine as the lower bound for unvisited states. The solver
+keeps its original deterministic node cap and validates every answer.
+
+To package a rebuilt binary:
 
 ```sh
 python - <<'PY'

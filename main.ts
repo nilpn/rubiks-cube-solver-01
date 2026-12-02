@@ -1,4 +1,4 @@
-// Entry: compiled min2phase, validated answers, lazy two-phase fallback.
+// Entry: compiled min2phase with a joint phase-one distance table.
 import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fromFacelets,parseMoves,moveName} from './cube.mjs';
@@ -17,6 +17,7 @@ for(const id of readdirSync(input).sort()){
  if(!cube)throw Error(id+': invalid cube');
  const result=solveBudget(cube.toFacelets(),21,4_000_000,16);
  let moves=checked(cube,result.text);
+ if(!moves) moves=checked(cube,solveBudget(cube.toFacelets(),21,1_000_000,21,false).text);
  if(!moves){
   initTables();
   for(const pass of [{maxLength:20,nodes:2_000_000},{maxLength:21,nodes:1_000_000},{maxLength:22,nodes:2_500_000}]){
