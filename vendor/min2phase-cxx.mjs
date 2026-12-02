@@ -20,6 +20,10 @@ export function solveBudget(facelets,maxDepth=21,nodes=2000000,targetLength=16,e
  setInput(facelets,exactPhaseOne);
  return readResult(wasm.solve_budget(maxDepth,nodes,targetLength,exactPhaseOne?1:0));
 }
+export function solveWithTail14(facelets,maxDepth,nodes){
+ setInput(facelets,true);
+ return readResult(wasm.solve_with_tail14(maxDepth,nodes));
+}
 export function solveWithTail(facelets,maxDepth,nodes){
  setInput(facelets,true);
  return readResult(wasm.solve_with_tail(maxDepth,nodes));

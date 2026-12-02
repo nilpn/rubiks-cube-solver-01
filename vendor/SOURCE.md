@@ -5,7 +5,7 @@ gzip. Node's built-in zlib expands it in memory before instantiation; no
 external code, installation, subprocess, or temporary file is needed.
 
 SHA-256 of the decompressed WASM:
-`6f990de7e85a32edcf731b94e635e92f053eda0405c2e534f8bc362668c76a31`
+`a20db7e8359e480ad5dd1703f28a7f76d7c96eb4e035036465be931fae004587`
 
 Complete corresponding source, the build script, and upstream attribution
 are in `min2phase-cxx-source.tar.gz`. Extract and build from the repository root:
