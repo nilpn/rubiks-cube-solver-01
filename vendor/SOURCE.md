@@ -5,7 +5,7 @@ gzip. Node's built-in zlib expands it in memory before instantiation; no
 external code, installation, subprocess, or temporary file is needed.
 
 SHA-256 of the decompressed WASM:
-`f6e8a6b0088772cb298a37a5d60584ee16e83e81897897369a68788449cdad91`
+`6f990de7e85a32edcf731b94e635e92f053eda0405c2e534f8bc362668c76a31`
 
 Complete corresponding source, the build script, and upstream attribution
 are in `min2phase-cxx-source.tar.gz`. Extract and build from the repository root:
@@ -18,7 +18,10 @@ sh vendor/min2phase-cxx-source/build.sh
 The table is built in memory from the solved state and tracks edge flip, slice
 position, and corner twist together. It stores exact distances through radius
 eight and uses nine as the lower bound for unvisited states. The solver
-keeps its original deterministic node cap and validates every answer.
+keeps its original deterministic node cap. A bounded refinement searches for
+a shorter solution with three moves after phase two. The search visits cube
+orientations and considers one order of adjacent opposite-face turns, which
+commute. The entry replays every answer before returning it.
 
 To package a rebuilt binary:
 
