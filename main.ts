@@ -1,4 +1,9 @@
 // Entry: compiled min2phase with a joint phase-one distance table.
+//
+// Time discipline: the grader gives one wall for the whole set. A global
+// deadline leaves a margin, and the expensive refinement passes only run
+// while there is time left for the cubes that have not been answered yet.
+// Every answer is replayed on the cube before it is written.
 import {mkdirSync,readdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {fromFacelets,parseMoves,moveName} from './cube.mjs';
@@ -6,16 +11,30 @@ import {solveBudget,solveWithTail} from './vendor/min2phase-cxx.mjs';
 import {initTables,solveCube} from './twophase.mjs';
 const input=process.env.MAKEFUN_INPUT_DIR??'/input';
 const output=process.env.MAKEFUN_OUTPUT_DIR??'/output';
+
+// The grader allows 60 s for all ten cubes. Stop optional refinement once this
+// many milliseconds have passed; the base search always runs, because an
+// unanswered instance scores zero.
+const BUDGET_MS=42_000;
+const started=Date.now();
+const elapsed=()=>Date.now()-started;
+
 function checked(cube,text){
  const moves=typeof text==='string'?parseMoves(text):null;
  if(!moves)return null;
  const replay=cube.clone();for(const m of moves)replay.turn(m);
  return replay.isSolved()?moves:null;
 }
-for(const id of readdirSync(input).sort()){
+
+const ids=readdirSync(input).sort();
+for(let index=0;index<ids.length;index++){
+ const id=ids[index];
  const cube=fromFacelets(readFileSync(join(input,id,'cube.txt'),'utf8').trim());
  if(!cube)throw Error(id+': invalid cube');
  const facelets=cube.toFacelets();
+
+ // Base two-phase search. This never depends on the clock: without an answer
+ // the instance is unanswered and worth nothing.
  const result=solveBudget(facelets,21,4_000_000,16);
  let moves=checked(cube,result.text);
  if(!moves) moves=checked(cube,solveBudget(facelets,21,1_000_000,21,false).text);
@@ -29,12 +48,23 @@ for(const id of readdirSync(input).sort()){
  }
  if(!moves)throw Error(id+': budgets exhausted');
  let nodes=result.nodes;
- if(moves.length>=17){
+
+ // Optional refinement, funded from the time left for the remaining cubes.
+ // Reserve a slice for each unanswered cube still to come.
+ const remaining=ids.length-1-index;
+ const reserve=Math.max(0,remaining)*2_500;
+ const hasTime=()=>elapsed()+reserve<BUDGET_MS;
+
+ // Pass 1: a bounded three-move ending. Reaches the 17-move answer on the
+ // practice set's harder cube.
+ if(moves.length>=17&&hasTime()){
   const refinement=solveWithTail(facelets,moves.length-1,60_000);
   nodes+=refinement.nodes;
   const shorter=checked(cube,refinement.text);
   if(shorter&&shorter.length<moves.length)moves=shorter;
  }
- mkdirSync(join(output,id),{recursive:true});writeFileSync(join(output,id,'solution.txt'),moves.map(moveName).join(' ')+'\n');
- console.error(`${id}: ${moves.length} moves; ${nodes} nodes`);
+
+ mkdirSync(join(output,id),{recursive:true});
+ writeFileSync(join(output,id,'solution.txt'),moves.map(moveName).join(' ')+'\n');
+ console.error(`${id}: ${moves.length} moves; ${nodes} nodes; ${elapsed()} ms`);
 }
